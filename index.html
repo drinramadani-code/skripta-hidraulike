@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidraulikë – Detyra me zgjidhje (simulime)</title>
+<meta name="description" content="Simulime interaktive me p5.js për 60 detyrat e përmbledhjes Hidraulikë – Detyra me zgjidhje.">
+<link rel="stylesheet" href="lib/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="band">
+  <button id="menuBtn" class="menu-btn" aria-label="Lista e detyrave">☰</button>
+  <a href="#" class="brand"><b>HIDRAULIKË</b><span class="sep"></span><span>Detyra me zgjidhje · simulime</span></a>
+  <div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+</header>
+
+<div class="layout">
+  <nav id="side" class="side">
+    <input id="search" type="search" placeholder="Kërko detyrën…" aria-label="Kërko detyrën">
+    <div id="list"></div>
+  </nav>
+
+  <main id="main">
+    <section id="home" class="home">
+      <h1>Hidraulikë</h1>
+      <p class="sub">Detyra me zgjidhje · 60 simulime interaktive</p>
+      <p>Çdo detyrë e përmbledhjes ka këtu figurën, një animacion dhe rrëshqitës për vlerat e dhëna. Kur ndryshon një vlerë, hapat e zgjidhjes dhe rezultati llogariten menjëherë. Kodi QR pranë çdo detyre në përmbledhje të sjell drejt këtu.</p>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <section id="task" class="task" hidden>
+      <div class="task-head">
+        <span id="badge" class="badge">Detyra 1</span>
+        <h2 id="title"></h2>
+        <span id="topic" class="topic"></span>
+      </div>
+      <p id="stmt" class="stmt"></p>
+      <div class="grid">
+        <div class="card canvas-card">
+          <div class="card-title">Simulimi</div>
+          <div id="canvas"></div>
+        </div>
+        <div class="card side-card">
+          <div class="card-title">Të dhënat</div>
+          <div id="sliders"></div>
+          <button id="reset" class="btn">Rikthe vlerat e detyrës</button>
+          <div id="figWrap" class="fig">
+            <img id="fig" alt="">
+            <div id="figCap" class="cap"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title red">Zgjidhja</div>
+        <ol id="steps" class="steps"></ol>
+        <div id="res" class="res"></div>
+      </div>
+      <div class="pager"><a id="prev" class="btn">← Detyra e mëparshme</a><a id="next" class="btn">Detyra tjetër →</a></div>
+    </section>
+  </main>
+</div>
+<footer class="foot"><span>Drin Ramadani · Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike · 2026</span><span id="pg" class="pg"></span></footer>
+
+<script src="lib/p5.min.js"></script>
+<script src="lib/katex.min.js"></script>
+<script src="lib/contrib/auto-render.min.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
