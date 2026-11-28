@@ -62,7 +62,7 @@
     document.querySelectorAll('#list a').forEach(a => a.classList.toggle('on', +a.dataset.n === n));
     document.title = `Detyra ${n} – ${t.title} · Hidraulikë`;
     update();
-    if (window.sketch && window.sketch.reset) { window.sketch.reset(); setTimeout(() => window.sketch.windowResized(), 0); }
+    if (window.sketch && window.sketch.reset) { window.sketch.reset(); const r = state.scene && state.scene.img ? 1.05 : 0.62; setTimeout(() => window.sketch.setAspect(r), 0); }
     $('side').classList.remove('open');
     window.scrollTo({ top: 0 });
   }

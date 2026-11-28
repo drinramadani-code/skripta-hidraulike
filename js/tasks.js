@@ -58,7 +58,7 @@ T(4, { topic: 'mn', title: 'Manometri me gyp të pjerrët (alkool)',
   calc: p => { const h = p.L / 1000 * Math.sin(p.a * PI / 180), Pm = 850 * g * h; return {
     res: [[L`P_m`, fx(Pm, 2) + ' Pa'], [L`h = L\sin\alpha`, fx(h * 1000, 1) + ' mm']],
     steps: [L`P_m = \rho_{al}\, g\, L\sin\alpha`, L`P_m = 850\cdot 9.81\cdot ${fx(p.L/1000,3)}\cdot\sin ${p.a}° = ${fx(Pm,2)}\ Pa`],
-    scene: { type: 'inclined', L: p.L / 1000, a: p.a, fluid: 'oil' } }; } });
+    scene: { type: 'inclined', L: p.L / 1000, a: p.a, fluid: 'oil', Lmax: 0.3 } }; } });
 
 T(5, { topic: 'mn', title: 'Manometri me tre fluide (gazi)',
   stmt: L`Të caktohet presioni i gazit në anën e majtë, kur në skajin e djathtë vepron $P_{atm} = 101\,325\ Pa$ ($\rho_{Hg} = 13\,600$, $\rho_{vaj} = 900$, $\rho_u = 1000\ kg/m^3$).`,
@@ -67,7 +67,7 @@ T(5, { topic: 'mn', title: 'Manometri me tre fluide (gazi)',
     const P4 = s.reduce((a, b) => a + b[1], 0); return {
     res: [[L`P_{gas}`, fx(P4 / 1000, 3) + ' kPa']],
     steps: [L`P_{gas} = P_{atm} - \rho_{Hg} g h_3 + \rho_{vaj} g h_2 - \rho_u g h_1`, L`P_{gas} = 101\,325 - ${fx(-s[1][1],2)} + ${fx(s[2][1],3)} - ${fx(-s[3][1],2)} = ${fx(P4,3)}\ Pa`],
-    scene: { type: 'walk', steps: s, unit: 'kPa' } }; } });
+    scene: { type: 'walk', img: 'figs/d5.jpg', steps: s, unit: 'kPa' } }; } });
 
 T(6, { topic: 'mn', title: 'Manometri diferencial me tre fluide',
   stmt: L`Të gjendet dallimi i presionit $P_A - P_B$ ($\rho_u = 1000$, $\rho_{Hg} = 13\,600$, $\rho_{alk} = 800\ kg/m^3$).`,
@@ -76,7 +76,7 @@ T(6, { topic: 'mn', title: 'Manometri diferencial me tre fluide',
     const d = s.reduce((a, b) => a + b[1], 0); return {
     res: [[L`\Delta P = P_A - P_B`, fx(d, 1) + ' Pa']],
     steps: [L`P_A - P_B = \rho_u g h_4 - \rho_{Hg} g h_3 + \rho_{Hg} g h_2 - \rho_u g h_1`, L`= ${fx(s[1][1],1)} - ${fx(-s[2][1],1)} + ${fx(s[4][1],1)} - ${fx(-s[5][1],1)} = ${fx(d,1)}\ Pa`],
-    scene: { type: 'walk', steps: s, unit: 'kPa', rel: true } }; } });
+    scene: { type: 'walk', img: 'figs/d6.jpg', steps: s, unit: 'kPa', rel: true } }; } });
 
 T(7, { topic: 'mn', title: 'Rezervuari me dy dhoma',
   stmt: L`Mbi fluidet vepron $P_v$ (majtas) dhe $P_m$ (djathtas). Me $\rho_1 = 1000$, $\rho_2 = 820$, $\rho_3 = 870$, $\rho_{Hg} = 13\,600$; $h_1 = 0.8$, $h_2 = 0.6$, $h_3 = 1.1$, $h = 0.5\ m$, të gjendet $L$.`,
@@ -86,7 +86,7 @@ T(7, { topic: 'mn', title: 'Rezervuari me dy dhoma',
     const s = [['P_v', pv], ['+\\rho_1 g h_1', RW * g * 0.8], ['+\\rho_2 g (h_2+h-L\\sin\\alpha)', 820 * g * (1.1 - Ls)], ['+\\rho_{Hg} g L\\sin\\alpha', RHG * g * Ls], ['-\\rho_3 g (h+h_3)', -870 * g * 1.6]]; return {
     res: [[L`L`, fx(Lm * 1000, 1) + ' mm']],
     steps: [L`L\sin\alpha\,(\rho_{Hg} - \rho_2) g = P_m - P_v - \rho_1 g h_1 - \rho_2 g (h_2+h) + \rho_3 g (h+h_3)`, L`L = \frac{${fx(-C,1)}}{\sin ${p.a}°\cdot ${fx((RHG-820)*g,1)}} = ${fx(Lm,4)}\ m`],
-    scene: { type: 'walk', steps: s, unit: 'kPa', target: pm, targetLabel: 'P_m' } }; } });
+    scene: { type: 'walk', img: 'figs/d7.jpg', steps: s, unit: 'kPa', target: pm, targetLabel: 'P_m' } }; } });
 
 T(8, { topic: 'mn', title: 'Manometri me gyp të pjerrët dhe enë',
   stmt: L`Manometri ka $A_1 = 25\ mm^2$ (gypi) dhe $A_2 = 5026\ mm^2$ (ena). Sa është zhvendosja $L$ për presionin $P_m$, këndin $\alpha$ dhe dendësinë $\rho$?`,
@@ -94,7 +94,7 @@ T(8, { topic: 'mn', title: 'Manometri me gyp të pjerrët dhe enë',
   calc: p => { const k = 25 / 5026, sa = Math.sin(p.a * PI / 180), Lm = p.pm / (p.rho * g * (sa + k)); return {
     res: [[L`L`, fx(Lm * 1000, 1) + ' mm']],
     steps: [L`P_m = \rho g (h_1 + h_2) = \rho g L\left(\sin\alpha + \frac{A_1}{A_2}\right)`, L`L = \frac{${fx(p.pm,1)}}{${fx(p.rho,1)}\cdot 9.81\,(${fx(sa,4)} + 0.00497)} = ${fx(Lm,4)}\ m`],
-    scene: { type: 'inclined', L: Lm, a: p.a, fluid: 'oil', vessel: true } }; } });
+    scene: { type: 'inclined', L: Lm, a: p.a, fluid: 'oil', vessel: true, Lmax: Math.max(0.12, Lm * 1.25) } }; } });
 
 T(9, { topic: 'fl', title: 'Gypi me ngushtim dhe ngritje',
   stmt: L`Uji me presion $P_A$ dhe shpejtësi $v_A$ kalon në A ($D$). Gjeni shpejtësinë dhe presionin në B (ngritur $z_B$) dhe C ($d$), pa humbje.`,
@@ -145,7 +145,7 @@ T(14, { topic: 'mn', title: 'Rezervuari kontrollon presionin në A',
     const PA = s.reduce((a, b) => a + b[1], 0); return {
     res: [[L`P_A`, fx(PA / 1000, 2) + ' kPa']],
     steps: [L`P_A = \rho_u g (h + 0.55) + \rho_{Hg} g\cdot 0.10 - \rho_u g\cdot 0.25`, L`P_A = ${fx(s[1][1],2)} + 13\,292.55 - 2452.5 = ${fx(PA,2)}\ Pa`],
-    scene: { type: 'walk', steps: s, unit: 'kPa' } }; } });
+    scene: { type: 'walk', img: 'figs/d14.jpg', steps: s, unit: 'kPa' } }; } });
 
 T(15, { topic: 'pr', title: 'Presa hidraulike',
   stmt: L`Presa hidraulike ka pistonin e vogël $d_1$ me forcë $F_1$ dhe pistonin e madh $d_2$. Të gjendet $F_2$.`,
@@ -162,7 +162,7 @@ T(16, { topic: 'mn', title: 'Manometri i pjerrët ndërmjet A dhe B',
     const d = s.reduce((a, b) => a + b[1], 0); return {
     res: [[L`P_B - P_A`, fx(d / 1000, 2) + ' kPa']],
     steps: [L`P_B - P_A = \rho_1 g\,0.06 + \rho_2 g\,(0.15\sin\alpha - 0.04) - \rho_1 g\,0.07`, L`= ${fx(s[1][1],1)} + ${fx(s[2][1],1)} - ${fx(-s[3][1],1)} = ${fx(d,1)}\ Pa`],
-    scene: { type: 'walk', steps: s, unit: 'kPa', rel: true } }; } });
+    scene: { type: 'walk', img: 'figs/d16.jpg', steps: s, unit: 'kPa', rel: true } }; } });
 
 T(17, { topic: 'ls', title: 'Transferimi me pompë nga A në C',
   stmt: L`Pompa transferon ujin; niveli në A është $h$, dalja B është 10 m mbi bazë. Tubi: $D = 6\ cm$, $L = 10\ m$, $\zeta = 0.6$, $\lambda = 0.004$. Të caktohet fuqia.`,
@@ -186,7 +186,7 @@ T(19, { topic: 'mn', title: 'Manometri ndërmjet sferave A dhe B',
   calc: p => { const H = (p.dp * 1000 - 66663) / 123606; const s = [['P_A', 0], ['-\\gamma_u H', -9810 * H], ['-\\gamma_1\\cdot 0.17', -1379], ['+\\gamma_{Hg}(0.51 + H)', 133416 * (0.51 + H)]]; return {
     res: [[L`H`, fx(H, 3) + ' m']],
     steps: [L`P_A - \gamma_u H - \gamma_1\cdot 0.17 + \gamma_{Hg}(0.34 + 0.17 + H) = P_B`, L`123\,606\, H + 66\,663 = ${fx(p.dp*1000,0)} \Rightarrow H = ${fx(H,3)}\ m`],
-    scene: { type: 'walk', steps: s, unit: 'kPa', rel: true } }; } });
+    scene: { type: 'walk', img: 'figs/d19.jpg', steps: s, unit: 'kPa', rel: true } }; } });
 
 T(20, { topic: 'pt', title: 'Sonda e ndalimit dhe dalja statike',
   stmt: L`Sonda e ndalimit është në pozitën 2, dalja statike në 1; $v_2 = k\,v_1$. Ajri ($1.2\ kg/m^3$), manometri me ujë tregon $h$. Sa është $v_2$?`,

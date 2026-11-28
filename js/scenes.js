@@ -14,7 +14,7 @@ function plain(s) {
 
 function makeSketch(getScene) {
   return function (p) {
-    let W = 600, H = 380, t = 0, parts = [], ease = {}, lastType = null;
+    let W = 600, H = 380, t = 0, parts = [], ease = {}, lastType = null, aspect = 0.62;
     const E = (k, target, sp = 0.08) => { if (ease[k] === undefined || isNaN(ease[k])) ease[k] = target; ease[k] += (target - ease[k]) * sp; return ease[k]; };
 
     const hostW = () => { const c = p._userNode.parentElement; const w = c ? c.clientWidth - 28 : 0; return w > 50 ? w : 600; };
@@ -23,9 +23,10 @@ function makeSketch(getScene) {
       p.createCanvas(W, H); p.textFont('Cambria, Georgia, serif'); p.frameRate(40);
     };
     p.windowResized = function () {
-      W = hostW(); H = Math.max(W < 500 ? 340 : 300, Math.min(520, W * 0.62)); p.resizeCanvas(W, H);
+      W = hostW(); H = Math.max(W < 500 ? 340 : 300, Math.min(aspect > 0.8 ? 760 : 520, W * aspect)); p.resizeCanvas(W, H);
     };
     p.reset = function () { parts = []; ease = {}; };
+    p.setAspect = function (r) { aspect = r; p.windowResized(); };
 
     /* ---------- helpers ---------- */
     const txt = (s, x, y, sz = 13, al = p.CENTER, c = '#222', st = p.NORMAL) => { p.noStroke(); p.fill(c); p.textSize(sz); p.textStyle(st); p.textAlign(al, p.CENTER); p.text(s, x, y); };
@@ -170,27 +171,60 @@ function makeSketch(getScene) {
     };
 
     S.inclined = s => {
-      const x = W * 0.08, y = H * 0.45, tw = W * 0.2, th = H * 0.32;
       const fl = COL[s.fluid] || COL.oil;
+      const tw = Math.min(W * 0.2, 150), th = Math.min(H * 0.34, 130);
+      const x = W * 0.05, y = H - th - 30;
       const lev = y + th * 0.35;
       tankOutline(x, y, tw, th, true); p.noStroke(); p.fill(fl); p.rect(x + 2, lev, tw - 4, y + th - lev - 2);
-      txt('p', x + tw / 2, y + 20, 14, p.CENTER, '#333', p.ITALIC);
-      const a = E('a', s.a * Math.PI / 180, 0.1); const len = W * 0.62; const sc = len / 0.32; const Lp = E('L', Math.min(s.L, 0.32) * sc);
-      const x0 = x + tw, y0 = lev; const x1 = x0 + len * Math.cos(a), y1 = y0 - len * Math.sin(a);
-      const xL = x0 + Lp * Math.cos(a), yL = y0 - Lp * Math.sin(a);
-      p.stroke(fl); p.strokeWeight(12); p.line(x0, y0, xL, yL);
-      p.stroke(COL.wall); p.strokeWeight(2); const nx = 7 * Math.sin(a), ny = 7 * Math.cos(a);
-      p.line(x0 - nx, y0 - ny, x1 - nx, y1 - ny); p.line(x0 + nx, y0 + ny, x1 + nx, y1 + ny);
-      dash(x - 10, lev, xL + 40, lev);
+      txt('p', x + tw / 2, y + 18, 15, p.CENTER, '#333', p.ITALIC);
+      const a = E('a', s.a * Math.PI / 180, 0.12), ca = Math.cos(a), sa = Math.sin(a);
+      const x0 = x + tw, y0 = lev;
+      const maxW = W - 40 - x0, maxH = y0 - 34;
+      const len = Math.min(ca > 0.01 ? maxW / ca : 1e9, sa > 0.01 ? maxH / sa : 1e9);
+      const Lmax = s.Lmax || Math.max(0.3, s.L * 1.25);
+      const Lp = E('L', Math.min(0.92, s.L / Lmax) * len);
+      const x1 = x0 + len * ca, y1 = y0 - len * sa, xL = x0 + Lp * ca, yL = y0 - Lp * sa;
+      const hpx = yL < lev ? lev - yL : 0;
+      const nx = 7 * sa, ny = 7 * ca;
+      p.noStroke(); p.fill(fl); p.quad(x0 - nx, y0 - ny, xL - nx, yL - ny, xL + nx, yL + ny, x0 + nx, y0 + ny);
+      p.stroke(COL.wall); p.strokeWeight(2); p.line(x0 - nx, y0 - ny, x1 - nx, y1 - ny); p.line(x0 + nx, y0 + ny, x1 + nx, y1 + ny);
+      dash(x - 8, lev, Math.max(xL, x0 + 110) + 30, lev);
+      // L dimension, offset to the upper-left side of the tube
+      const ox = -sa * 26, oy = -ca * 26;
+      p.stroke('#555'); p.strokeWeight(1); p.line(x0 - nx, y0 - ny, x0 + ox * 1.15, y0 + oy * 1.15); p.line(xL - nx, yL - ny, xL + ox * 1.15, yL + oy * 1.15);
+      if (Lp > 24) { arrow((x0 + xL) / 2 + ox, (y0 + yL) / 2 + oy, x0 + ox, y0 + oy, '#555', 1.2, 7); arrow((x0 + xL) / 2 + ox, (y0 + yL) / 2 + oy, xL + ox, yL + oy, '#555', 1.2, 7); }
+      const steep = s.a > 55;
+      const small = hpx < 34; const lx = steep ? xL + 24 : (x0 + xL) / 2 + ox * 1.9, ly = steep ? yL - (small ? 44 : 4) : (y0 + yL) / 2 + oy * 1.9;
+      txt('L = ' + (s.L * 1000).toFixed(1) + ' mm', Math.max(60, lx), Math.max(14, ly), 13, steep ? p.LEFT : p.CENTER, '#222', p.BOLD);
+      // vertical height h
+      const hmm = s.L * 1000 * Math.sin(s.a * Math.PI / 180);
       p.stroke(COL.red); p.strokeWeight(1.5); p.drawingContext.setLineDash([5, 4]); p.line(xL, yL, xL, lev); p.drawingContext.setLineDash([]);
-      txt('h = L·sinα', xL + 8, (yL + lev) / 2, 12, p.LEFT, COL.red);
-      txt('L = ' + (s.L * 1000).toFixed(0) + ' mm', (x0 + xL) / 2 - 20 * Math.sin(a), (y0 + yL) / 2 - 22 * Math.cos(a), 13);
-      p.noFill(); p.stroke('#444'); p.strokeWeight(1.2); p.arc(x0, y0, 90, 90, -a, 0); txt('α = ' + s.a.toFixed(1) + '°', x0 + 60, y0 - 12, 12, p.LEFT);
-      txt('P_atm', x1, y1 - 14, 12);
-      if (s.vessel) txt('A₂ ≫ A₁: niveli në enë bie pak (h₂)', x, y + th + 22, 12, p.LEFT, '#555');
+      txt('h = ' + hmm.toFixed(1) + ' mm', Math.min(xL + 24, W - 90), steep ? (small ? yL - 24 : Math.max(yL + 22, (yL + lev) / 2 + 10)) : (hpx > 20 ? (yL + lev) / 2 : lev - 14), 13, p.LEFT, COL.red, p.BOLD);
+      // angle
+      const r = 46; p.noFill(); p.stroke('#444'); p.strokeWeight(1.2); p.arc(x0, y0, 2 * r, 2 * r, -a, 0);
+      if (steep) txt('α = ' + s.a.toFixed(0) + '°', x0 + r + 8, y0 - 10, 13, p.LEFT, '#222');
+      else if (s.a >= 18) txt('α = ' + s.a.toFixed(0) + '°', x0 + (r + 22) * Math.cos(a / 2), y0 - (r + 22) * Math.sin(a / 2) + 2, 13, p.CENTER, '#222');
+      else txt('α = ' + s.a.toFixed(1) + '°', x0 + r + 26, y0 + 16, 13, p.LEFT, '#222');
+      txt('P_atm', Math.min(x1, W - 30), Math.max(12, y1 - 14), 12);
+      txt('h = L · sin α', 14, 16, 13, p.LEFT, '#555');
+      if (s.vessel) txt('A₂ ≫ A₁: niveli në enë bie vetëm pak (h₂)', 14, 34, 12, p.LEFT, '#555');
     };
 
+    const IMG = {};
     S.walk = s => {
+      if (s.img) {
+        if (!IMG[s.img]) IMG[s.img] = p.loadImage(s.img);
+        const im = IMG[s.img]; const narrow = W < 620;
+        const bw_ = narrow ? W - 16 : W * 0.46, bh_ = narrow ? H * 0.46 : H - 16;
+        if (im && im.width > 1) { const k = Math.min(bw_ / im.width, bh_ / im.height); p.image(im, 8 + (bw_ - im.width * k) / 2, 8 + (bh_ - im.height * k) / 2, im.width * k, im.height * k); }
+        p.push(); if (narrow) p.translate(0, H * 0.48); else p.translate(W * 0.48, 0);
+        const W0 = W, H0 = H; W = narrow ? W0 : W0 * 0.52; H = narrow ? H0 * 0.52 : H0;
+        try { walkChart(s); } finally { W = W0; H = H0; p.pop(); }
+        return;
+      }
+      walkChart(s);
+    };
+    const walkChart = s => {
       const st = s.steps; const n = st.length; const cum = []; let c = 0; st.forEach(q => { c += q[1]; cum.push(c); });
       const vals = cum.concat(s.rel ? [0] : []).concat(s.target !== undefined ? [s.target] : []);
       const vmin = Math.min(...vals), vmax = Math.max(...vals);
