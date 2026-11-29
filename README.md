@@ -1,6 +1,6 @@
-# Hidraulikë – Detyra me zgjidhje (simulime)
+# Detyra me zgjidhje nga Hidraulika
 
-Simulime interaktive me p5.js për 60 detyrat e përmbledhjes *Hidraulikë – Detyra me zgjidhje* (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike, 2026).
+Simulime interaktive me p5.js për 60 detyrat e përmbledhjes *Detyra me zgjidhje nga Hidraulika* (MEK, PII, DIA, KT) (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike, 2026).
 
 Çdo detyrë ka figurën, një animacion, rrëshqitës për vlerat e dhëna dhe hapat e zgjidhjes që llogariten menjëherë. Faqja: https://drinramadani-code.github.io/skripta-hidraulike/ · lidhja për detyrën N është `#dN`, p.sh. https://drinramadani-code.github.io/skripta-hidraulike/#d17
 

@@ -50,7 +50,7 @@ T(3, { topic: 'mn', title: 'Manometri me mërkur te pika A',
   calc: p => { const h1 = p.h1 / 100, h2 = p.h2 / 100, PA = 101500 - RW * g * h2 + RHG * g * h1; return {
     res: [[L`P_A`, fx(PA / 1000, 2) + ' kPa']],
     steps: [L`P_A + \rho_u g h_2 - \rho_{Hg} g h_1 = P_{atm}`, L`P_A = 101\,500 - ${fx(RW*g*h2,1)} + ${fx(RHG*g*h1,1)} = ${fx(PA,1)}\ Pa`],
-    scene: { type: 'utube', src: 'pipe', hSrc: h2, hMan: h1, man: 'hg', srcFluid: 'water' } }; } });
+    scene: { type: 'utube', src: 'pipe', hSrc: h2, hMan: h1, man: 'hg', srcFluid: 'water', info: ['P_A = ' + fx(PA / 1000, 2) + ' kPa'] } }; } });
 
 T(4, { topic: 'mn', title: 'Manometri me gyp të pjerrët (alkool)',
   stmt: L`Ajri në rezervuar është i lidhur me manometër me gyp të pjerrët me alkool ($\rho = 850\ kg/m^3$). Të llogaritet mbipresioni për leximin $L$ dhe këndin $\alpha$.`,
@@ -58,7 +58,7 @@ T(4, { topic: 'mn', title: 'Manometri me gyp të pjerrët (alkool)',
   calc: p => { const h = p.L / 1000 * Math.sin(p.a * PI / 180), Pm = 850 * g * h; return {
     res: [[L`P_m`, fx(Pm, 2) + ' Pa'], [L`h = L\sin\alpha`, fx(h * 1000, 1) + ' mm']],
     steps: [L`P_m = \rho_{al}\, g\, L\sin\alpha`, L`P_m = 850\cdot 9.81\cdot ${fx(p.L/1000,3)}\cdot\sin ${p.a}° = ${fx(Pm,2)}\ Pa`],
-    scene: { type: 'inclined', L: p.L / 1000, a: p.a, fluid: 'oil', Lmax: 0.3 } }; } });
+    scene: { type: 'inclined', L: p.L / 1000, a: p.a, fluid: 'oil', Lmax: 0.3, info: ['ρ = 850 kg/m³ (alkool)', 'h = L·sinα = ' + fx(h * 1000, 1) + ' mm', 'P_m = ' + fx(Pm, 1) + ' Pa'] } }; } });
 
 T(5, { topic: 'mn', title: 'Manometri me tre fluide (gazi)',
   stmt: L`Të caktohet presioni i gazit në anën e majtë, kur në skajin e djathtë vepron $P_{atm} = 101\,325\ Pa$ ($\rho_{Hg} = 13\,600$, $\rho_{vaj} = 900$, $\rho_u = 1000\ kg/m^3$).`,
@@ -89,12 +89,13 @@ T(7, { topic: 'mn', title: 'Rezervuari me dy dhoma',
     scene: { type: 'walk', img: 'figs/d7.jpg', steps: s, unit: 'kPa', target: pm, targetLabel: 'P_m' } }; } });
 
 T(8, { topic: 'mn', title: 'Manometri me gyp të pjerrët dhe enë',
-  stmt: L`Manometri ka $A_1 = 25\ mm^2$ (gypi) dhe $A_2 = 5026\ mm^2$ (ena). Sa është zhvendosja $L$ për presionin $P_m$, këndin $\alpha$ dhe dendësinë $\rho$?`,
-  params: [P('pm', 'P_m', 'Pa', 191.3, 20, 600, 0.1), P('a', 'α', '°', 30, 5, 90, 0.5), P('rho', 'ρ', 'kg/m³', 804.5, 700, 1000, 0.5)],
-  calc: p => { const k = 25 / 5026, sa = Math.sin(p.a * PI / 180), Lm = p.pm / (p.rho * g * (sa + k)); return {
-    res: [[L`L`, fx(Lm * 1000, 1) + ' mm']],
-    steps: [L`P_m = \rho g (h_1 + h_2) = \rho g L\left(\sin\alpha + \frac{A_1}{A_2}\right)`, L`L = \frac{${fx(p.pm,1)}}{${fx(p.rho,1)}\cdot 9.81\,(${fx(sa,4)} + 0.00497)} = ${fx(Lm,4)}\ m`],
-    scene: { type: 'inclined', L: Lm, a: p.a, fluid: 'oil', vessel: true, Lmax: Math.max(0.12, Lm * 1.25) } }; } });
+  stmt: L`Manometri ka seksionin e gypit $A_1 = 25\ mm^2$ dhe të enës $A_2 = 5026\ mm^2$; gypi mbyll këndin $\alpha$ me horizontalen. Për presionin $P_m$ fluidi zhvendoset $L$. a) Dendësia e fluidit? b) Zhvendosja kur $\alpha = 14°30'$?`,
+  params: [P('pm', 'P_m', 'Pa', 191.3, 20, 600, 0.1), P('L', 'L', 'mm', 48, 10, 150, 1), P('a', 'α', '°', 30, 5, 90, 0.5)],
+  calc: p => { const k = 25 / 5026, sa = Math.sin(p.a * PI / 180), h1 = p.L / 1000 * sa, h2 = p.L / 1000 * k, rho = p.pm / (g * (h1 + h2));
+    const Lb = p.pm / (rho * g * (Math.sin(14.5 * PI / 180) + k)); return {
+    res: [[L`\rho`, fx(rho, 1) + ' kg/m³'], [L`L_{14.5°}`, fx(Lb * 1000, 1) + ' mm']],
+    steps: [L`h_1 = L\sin\alpha = ${fx(h1*1000,3)}\ mm,\quad h_2 = \frac{A_1}{A_2}L = ${fx(h2*1000,3)}\ mm`, L`\rho = \frac{P_m}{g\,(h_1 + h_2)} = \frac{${fx(p.pm,1)}}{9.81\cdot ${fx(h1+h2,6)}} = ${fx(rho,1)}\ kg/m^3`, L`L_{14.5°} = \frac{P_m}{\rho g\left(\sin 14.5° + \frac{A_1}{A_2}\right)} = ${fx(Lb,4)}\ m`],
+    scene: { type: 'inclined', L: p.L / 1000, a: p.a, fluid: 'oil', vessel: true, Lmax: 0.15, info: ['h₁ = L·sinα = ' + fx(h1 * 1000, 2) + ' mm', 'h₂ = L·A₁/A₂ = ' + fx(h2 * 1000, 3) + ' mm', 'ρ = ' + fx(rho, 1) + ' kg/m³'] } }; } });
 
 T(9, { topic: 'fl', title: 'Gypi me ngushtim dhe ngritje',
   stmt: L`Uji me presion $P_A$ dhe shpejtësi $v_A$ kalon në A ($D$). Gjeni shpejtësinë dhe presionin në B (ngritur $z_B$) dhe C ($d$), pa humbje.`,
@@ -120,7 +121,7 @@ T(11, { topic: 'ls', title: 'Pompa ndërmjet A dhe B',
     const hp = (p.pb - p.pa) * 1000 / (RW * g) + (vB ** 2 - p.va ** 2) / (2 * g) + p.dz, Pw = RW * g * Q * hp; return {
     res: [[L`h_p`, fx(hp, 2) + ' m'], [L`P`, fx(Pw / 1000, 2) + ' kW']],
     steps: [L`\dot Q = A_A v_A = ${fx(Q,4)}\ m^3/s,\quad v_B = ${fx(vB,2)}\ m/s`, L`h_p = \frac{P_B - P_A}{\rho g} + \frac{v_B^2 - v_A^2}{2g} + \Delta z = ${fx(hp,2)}\ m`, L`P = \rho g \dot Q h_p = ${fx(Pw,0)}\ W`],
-    scene: { type: 'system', mode: 'pumpline', bars: [['Δp/ρg', (p.pb - p.pa) * 1000 / (RW * g)], ['Δz', p.dz], ['Δ(v²/2g)', (vB ** 2 - p.va ** 2) / (2 * g)]], total: hp, v: p.va } }; } });
+    scene: { type: 'pumpAB', pA: p.pa * 1000, pB: p.pb * 1000, vA: p.va, vB, dz: p.dz, bars: [['(p_B−p_A)/ρg', (p.pb - p.pa) * 1000 / (RW * g)], ['z_B − z_A', p.dz], ['(v_B²−v_A²)/2g', (vB ** 2 - p.va ** 2) / (2 * g)]], total: hp } }; } });
 
 T(12, { topic: 'jt', title: 'Fontana me dy dalje',
   stmt: L`Fontana derdh ujin nga dy vrima $\phi 10$. Në C ($D = 50\ mm$) shpejtësia është $v_C$. Gjeni mbipresionin $P_C$ dhe shpejtësitë në A dhe B.`,
@@ -136,7 +137,7 @@ T(13, { topic: 'pt', title: 'Tubi Pitot në ajër (Hg)',
   calc: p => { const dp = 13550 * g * p.h / 1000, v = Math.sqrt(2 * dp / 1.23), Q = v * area(p.D); return {
     res: [[L`v_A`, fx(v, 2) + ' m/s'], [L`\dot Q`, fx(Q, 1) + ' m³/s']],
     steps: [L`P_B - P_A = \rho_{Hg} g h = ${fx(dp,2)}\ Pa`, L`v_A = \sqrt{\frac{2(P_B - P_A)}{\rho_{ajr}}} = ${fx(v,2)}\ m/s`, L`\dot Q = v_A\frac{\pi D^2}{4} = ${fx(Q,1)}\ m^3/s`],
-    scene: { type: 'pitot', fluid: 'air', man: 'hg', dh: p.h / 1000, v } }; } });
+    scene: { type: 'pitot', fluid: 'air', man: 'hg', dh: p.h / 1000, v, info: ['Δp = ρ_Hg·g·h = ' + fx(dp, 1) + ' Pa', 'Q = ' + fx(Q, 1) + ' m³/s', 'v = ' + fx(v, 2) + ' m/s'] } }; } });
 
 T(14, { topic: 'mn', title: 'Rezervuari kontrollon presionin në A',
   stmt: L`Uji në rezervuarin e hapur kontrollon presionin në tubacionin A ($\rho_{Hg} = 13\,550\ kg/m^3$). Për nivelin $h$ përcaktoni mbipresionin $P_A$.`,
@@ -194,7 +195,7 @@ T(20, { topic: 'pt', title: 'Sonda e ndalimit dhe dalja statike',
   calc: p => { const dp = (RW - 1.2) * g * p.h / 100, v1 = Math.sqrt(2 * dp / 1.2), v2 = p.k * v1; return {
     res: [[L`v_1`, fx(v1, 1) + ' m/s'], [L`v_2`, fx(v2, 1) + ' m/s']],
     steps: [L`P_{t2} - P_1 = (\rho_u - \rho_a) g h = ${fx(dp,1)}\ Pa`, L`v_1 = \sqrt{\frac{2(P_{t2} - P_1)}{\rho_a}} = ${fx(v1,2)}\ m/s`, L`v_2 = ${fx(p.k,1)}\, v_1 = ${fx(v2,1)}\ m/s`],
-    scene: { type: 'pitot', fluid: 'air', man: 'water', dh: p.h / 100, v: v1 } }; } });
+    scene: { type: 'pitot', fluid: 'air', man: 'water', dh: p.h / 100, v: v1, dhScale: 900, info: ['Δp = ' + fx(dp, 1) + ' Pa', 'v₁ = ' + fx(v1, 2) + ' m/s', 'v₂ = ' + fx(p.k, 1) + '·v₁ = ' + fx(v2, 1) + ' m/s'] } }; } });
 
 T(21, { topic: 'pt', title: 'Venturi vertikal me piezometra',
   stmt: L`Shpejtësia në gyp është $v_1$, diferenca e niveleve në piezometra është $\Delta h$. Sa është shpejtësia $v_2$ në ngushtim?`,
@@ -202,7 +203,7 @@ T(21, { topic: 'pt', title: 'Venturi vertikal me piezometra',
   calc: p => { const v2 = Math.sqrt(2 * g * (p.dh / 100 + p.v1 ** 2 / (2 * g))); return {
     res: [[L`v_2`, fx(v2, 2) + ' m/s']],
     steps: [L`\frac{v_2^2}{2g} = \Delta h + \frac{v_1^2}{2g} = ${fx(p.dh/100,2)} + ${fx(p.v1**2/(2*g),3)}`, L`v_2 = \sqrt{2 g\,(${fx(p.dh/100 + p.v1**2/(2*g),3)})} = ${fx(v2,2)}\ m/s`],
-    scene: { type: 'pipe', secs: [{ d: 100, v: p.v1, p: 0, lab: '1', piezo: p.dh / 100 }, { d: 100 * Math.sqrt(p.v1 / v2), v: v2, p: 0, lab: '2', piezo: 0 }], piezo: true } }; } });
+    scene: { type: 'vventuri', v1: p.v1, v2, dh: p.dh / 100 } }; } });
 
 /* ------------------------------------------------------------ 22–60 */
 T(22, { topic: 'hs', title: 'Vaj mbi ujë',
@@ -235,7 +236,7 @@ T(25, { topic: 'mn', title: 'Manometri U te tubacioni A',
   calc: p => { const PA = 101300 - RW * g * p.h1 + RHG * g * p.h2; return {
     res: [[L`P_A`, fx(PA / 1000, 2) + ' kPa'], [L`P_{A,m}`, fx((PA - 101300) / 1000, 2) + ' kPa']],
     steps: [L`P_A = P_{atm} - \rho_u g h_1 + \rho_{Hg} g h_2`, L`P_A = 101\,300 - ${fx(RW*g*p.h1,1)} + ${fx(RHG*g*p.h2,1)} = ${fx(PA,1)}\ Pa`],
-    scene: { type: 'utube', src: 'pipe', hSrc: p.h1, hMan: p.h2, man: 'hg', srcFluid: 'water' } }; } });
+    scene: { type: 'utube', src: 'pipe', hSrc: p.h1, hMan: p.h2, man: 'hg', srcFluid: 'water', info: ['P_A = ' + fx(PA / 1000, 2) + ' kPa'] } }; } });
 
 T(26, { topic: 'mn', title: 'Gazi nën vakuum',
   stmt: L`Mërkuri në degën nga ana e enës me gaz është $h$ më lart se në degën e hapur. Presioni i gazit dhe vakuumi?`,
@@ -243,7 +244,7 @@ T(26, { topic: 'mn', title: 'Gazi nën vakuum',
   calc: p => { const vac = RHG * g * p.h / 1000; return {
     res: [[L`P_A`, fx((101325 - vac) / 1000, 2) + ' kPa'], [L`P_v`, fx(vac / 1000, 2) + ' kPa']],
     steps: [L`P_A = P_{atm} - \rho_{Hg} g h = 101\,325 - ${fx(vac,1)} = ${fx(101325-vac,1)}\ Pa`],
-    scene: { type: 'utube', src: 'gas', hMan: -p.h / 1000, man: 'hg' } }; } });
+    scene: { type: 'utube', src: 'gas', hMan: -p.h / 1000, man: 'hg', info: ['P_v = ρ_Hg·g·h = ' + fx(vac / 1000, 2) + ' kPa', 'p_A = ' + fx((101325 - vac) / 1000, 2) + ' kPa'] } }; } });
 
 T(27, { topic: 'mn', title: 'Gypi i pjerrët me vaj',
   stmt: L`Manometri me gyp të pjerrët me vaj ($\rho = 800$). Mbipresioni për leximin $L$ dhe këndin $\alpha$?`,
@@ -251,7 +252,7 @@ T(27, { topic: 'mn', title: 'Gypi i pjerrët me vaj',
   calc: p => { const h = p.L / 1000 * Math.sin(p.a * PI / 180), Pm = 800 * g * h; return {
     res: [[L`P_m`, fx(Pm, 1) + ' Pa'], [L`h_{vert}`, fx(h * 1000, 1) + ' mm']],
     steps: [L`h = L\sin\alpha = ${fx(h,4)}\ m`, L`P_m = \rho g h = 800\cdot 9.81\cdot ${fx(h,4)} = ${fx(Pm,1)}\ Pa`],
-    scene: { type: 'inclined', L: p.L / 1000, a: p.a, fluid: 'oil' } }; } });
+    scene: { type: 'inclined', L: p.L / 1000, a: p.a, fluid: 'oil', Lmax: 0.3, info: ['ρ = 800 kg/m³ (vaj)', 'h = L·sinα = ' + fx(h * 1000, 1) + ' mm', 'P_m = ' + fx(Pm, 1) + ' Pa'] } }; } });
 
 T(28, { topic: 'mn', title: 'Gypi i pjerrët me ujë',
   stmt: L`Sa është leximi $L$ në manometrin me ujë me këndin $\alpha$ kur mbipresioni është $P_m$?`,
@@ -259,7 +260,7 @@ T(28, { topic: 'mn', title: 'Gypi i pjerrët me ujë',
   calc: p => { const Lm = p.pm / (RW * g * Math.sin(p.a * PI / 180)); return {
     res: [[L`L`, fx(Lm * 1000, 1) + ' mm'], [L`h_{vert}`, fx(p.pm / (RW * g) * 1000, 1) + ' mm']],
     steps: [L`L = \frac{P_m}{\rho g\sin\alpha} = \frac{${fx(p.pm,0)}}{9810\cdot\sin ${p.a}°} = ${fx(Lm,4)}\ m`],
-    scene: { type: 'inclined', L: Lm, a: p.a, fluid: 'water' } }; } });
+    scene: { type: 'inclined', L: Lm, a: p.a, fluid: 'water', Lmax: Math.max(0.3, Lm * 1.15), info: ['P_m = ' + fx(p.pm, 0) + ' Pa (ujë)', 'h = ' + fx(p.pm / (RW * g) * 1000, 1) + ' mm', 'L = ' + fx(Lm * 1000, 1) + ' mm'] } }; } });
 
 T(29, { topic: 'mn', title: 'Manometri diferencial me mërkur',
   stmt: L`Dy tubacione me ujë A dhe B janë lidhur me manometër me mërkur me diferencë $\Delta h$. Sa është $P_A - P_B$?`,
@@ -267,7 +268,7 @@ T(29, { topic: 'mn', title: 'Manometri diferencial me mërkur',
   calc: p => { const d = (RHG - RW) * g * p.dh / 1000; return {
     res: [[L`P_A - P_B`, fx(d / 1000, 2) + ' kPa']],
     steps: [L`P_A - P_B = (\rho_{Hg} - \rho_u) g\Delta h = 12\,600\cdot 9.81\cdot ${fx(p.dh/1000,3)} = ${fx(d,1)}\ Pa`],
-    scene: { type: 'utube', src: 'diff', hMan: p.dh / 1000, man: 'hg' } }; } });
+    scene: { type: 'utube', src: 'diff', hMan: p.dh / 1000, man: 'hg', info: ['(ρ_Hg − ρ_u)·g·Δh', 'P_A − P_B = ' + fx(d / 1000, 2) + ' kPa'] } }; } });
 
 T(30, { topic: 'mn', title: 'Manometri U i përmbysur me vaj',
   stmt: L`Tubacionet A dhe B me ujë janë lidhur me manometër U të përmbysur me vaj ($\rho_v$). Niveli në degën A është $\Delta h$ më lart. $P_A - P_B$?`,
@@ -275,7 +276,7 @@ T(30, { topic: 'mn', title: 'Manometri U i përmbysur me vaj',
   calc: p => { const d = (RW - p.rv) * g * p.dh; return {
     res: [[L`P_A - P_B`, fx(d, 1) + ' Pa']],
     steps: [L`P_A - P_B = (\rho_u - \rho_v) g\Delta h = ${fx(RW-p.rv,0)}\cdot 9.81\cdot ${fx(p.dh,2)} = ${fx(d,1)}\ Pa`],
-    scene: { type: 'utube', src: 'inv', hMan: p.dh, man: 'oil' } }; } });
+    scene: { type: 'utube', src: 'inv', hMan: p.dh, man: 'oil', info: ['ρ_v = ' + fx(p.rv, 0) + ' kg/m³', 'P_A − P_B = ' + fx(d, 1) + ' Pa'] } }; } });
 
 T(31, { topic: 'pr', title: 'Presa: gjetja e d₂',
   stmt: L`Me forcën $F_1$ në pistonin $d_1$ duhet të ngrihet ngarkesa $F_2$. Sa duhet të jetë $d_2$?`,
@@ -403,7 +404,7 @@ T(46, { topic: 'pt', title: 'Piezometri dhe tubi Pitot në ujë',
   calc: p => { const v = Math.sqrt(2 * g * p.dh); return {
     res: [[L`v`, fx(v, 2) + ' m/s']],
     steps: [L`\frac{v^2}{2g} = \Delta h \Rightarrow v = \sqrt{2 g\Delta h} = \sqrt{2\cdot 9.81\cdot ${fx(p.dh,2)}} = ${fx(v,3)}\ m/s`],
-    scene: { type: 'pitot', fluid: 'water', man: 'piezo', dh: p.dh, v } }; } });
+    scene: { type: 'pitot', fluid: 'water', man: 'piezo', dh: p.dh, v, info: ['Δh = v²/2g', 'v = ' + fx(v, 2) + ' m/s'] } }; } });
 
 T(47, { topic: 'pt', title: 'Sonda Pitot-statike në ajër',
   stmt: L`Sonda Pitot-statike me manometër me ujë tregon $\Delta h$. Shpejtësia e ajrit ($1.2\ kg/m^3$)?`,
@@ -411,7 +412,7 @@ T(47, { topic: 'pt', title: 'Sonda Pitot-statike në ajër',
   calc: p => { const dp = (RW - 1.2) * g * p.dh / 1000, v = Math.sqrt(2 * dp / 1.2); return {
     res: [[L`v`, fx(v, 1) + ' m/s'], ['', fx(v * 3.6, 0) + ' km/h']],
     steps: [L`p_t - p = (\rho_u - \rho_a) g\Delta h = ${fx(dp,2)}\ Pa`, L`v = \sqrt{\frac{2(p_t - p)}{\rho_a}} = ${fx(v,2)}\ m/s`],
-    scene: { type: 'pitot', fluid: 'air', man: 'water', dh: p.dh / 1000, v } }; } });
+    scene: { type: 'pitot', fluid: 'air', man: 'water', dh: p.dh / 1000, v, dhScale: 1500, info: ['Δp = ' + fx(dp, 1) + ' Pa', 'v = ' + fx(v, 1) + ' m/s (' + fx(v * 3.6, 0) + ' km/h)'] } }; } });
 
 T(48, { topic: 'jt', title: 'Shiringa',
   stmt: L`Shiringa vertikale: cilindri $D = 20\ mm$, gjilpëra 50 mm me dalje $0.6\ mm$; në piston vepron forca $F$. Shpejtësia dhe $h_{max}$?`,
