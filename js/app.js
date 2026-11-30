@@ -12,17 +12,21 @@
   function buildNav() {
     const list = $('list'); list.innerHTML = '';
     for (const [k, name] of Object.entries(TOPICS)) {
-      const h = document.createElement('h4'); h.textContent = name; list.appendChild(h);
+      const h = document.createElement('h4'); h.textContent = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][Object.keys(TOPICS).indexOf(k)] + '. ' + name; list.appendChild(h);
       TASKS.filter(t => t.topic === k).forEach(t => {
         const a = document.createElement('a'); a.href = '#d' + t.n; a.dataset.n = t.n;
         a.innerHTML = `Detyra ${t.n} <span>· ${t.title}</span>`; list.appendChild(a);
       });
     }
     const cards = $('cards'); cards.innerHTML = '';
-    TASKS.forEach(t => {
+    const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+    Object.entries(TOPICS).forEach(([k, name], ti) => {
+      const h = document.createElement('h3'); h.textContent = roman[ti] + '. ' + name; cards.appendChild(h);
+      TASKS.filter(t => t.topic === k).forEach(t => {
       const a = document.createElement('a'); a.href = '#d' + t.n;
-      const img = [34, 54].includes(t.n) ? '' : `<img loading="lazy" src="figs/d${t.n}.jpg" alt="">`;
+      const img = [7, 54].includes(t.n) ? '' : `<img loading="lazy" src="figs/d${t.n}.jpg" alt="">`;
       a.innerHTML = `${img}<b>Detyra ${t.n}</b><small>${t.title}</small>`; cards.appendChild(a);
+      });
     });
     $('search').addEventListener('input', e => {
       const q = e.target.value.toLowerCase();
@@ -54,7 +58,7 @@
       inp.addEventListener('input', () => { state.vals[p.key] = parseFloat(inp.value); d.querySelector('#v_' + p.key).textContent = fmtVal(p, inp.value); update(); });
       sl.appendChild(d);
     });
-    const hasFig = ![34, 54].includes(n);
+    const hasFig = ![7, 54].includes(n);
     $('figWrap').hidden = !hasFig;
     if (hasFig) { $('fig').src = 'figs/d' + n + '.jpg'; $('figCap').textContent = 'Figura ' + n + '. ' + t.title; }
     $('prev').href = '#d' + (n > 1 ? n - 1 : 60); $('next').href = '#d' + (n < 60 ? n + 1 : 1);

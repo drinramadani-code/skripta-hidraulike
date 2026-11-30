@@ -26,7 +26,8 @@ a { color: var(--red); }
 .side a.on span { color: #f3dede; }
 
 main { min-width: 0; padding: 22px clamp(14px, 3vw, 36px) 40px; max-width: 1180px; width: 100%; }
-.home h1 { font-size: clamp(34px, 6vw, 64px); color: var(--red); letter-spacing: 6px; margin: 10px 0 0; }
+.home h1 { font-size: clamp(30px, 5vw, 52px); color: var(--red); letter-spacing: 0.5px; line-height: 1.15; margin: 10px 0 0; }
+.cards h3 { grid-column: 1 / -1; margin: 14px 0 0; padding-bottom: 4px; border-bottom: 2px solid var(--red); color: var(--red); font-size: 18px; }
 .home .sub { font-style: italic; font-size: 20px; margin: 4px 0 18px; border-bottom: 2px solid var(--red); padding-bottom: 12px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-top: 18px; }
 .cards a { display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-decoration: none; color: var(--ink); }
