@@ -76,3 +76,5 @@ main { min-width: 0; padding: 22px clamp(14px, 3vw, 36px) 40px; max-width: 1180p
   .brand span:last-child { display: none; }
   .brand .sep { display: none; }
 }
+
+.credits { margin: 28px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }

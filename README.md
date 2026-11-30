@@ -13,3 +13,10 @@ Struktura:
 - `lib/`: p5.js dhe KaTeX (kopje lokale)
 
 Autor: Drin Ramadani
+
+## Burimet dhe licenca
+
+- Detyrat 1, 2, 9–17, 24, 27, 28, 35, 36, 43–45, 50 dhe 51, bashkë me figurat e tyre, janë nga *Ligjëratat e autorizuara* të lëndës Hidraulikë (FIM, Universiteti i Prishtinës). Ato mbeten nën të drejtat e autorëve të tyre dhe përdoren vetëm për qëllime mësimore, jo-komerciale.
+- Kodi i platformës është nën licencën MIT; shih `LICENSE`.
+- Inteligjenca artificiale: gjatë përgatitjes është përdorur Claude (Claude Opus 5.5, Anthropic) për kodin e simulimeve, kontrollin e llogaritjeve, detyrat plotësuese dhe disa figura (Detyrat 37, 46 dhe 60 me Claude Imagine).
+
