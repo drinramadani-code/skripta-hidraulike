@@ -78,3 +78,5 @@ main { min-width: 0; padding: 22px clamp(14px, 3vw, 36px) 40px; max-width: 1180p
 }
 
 .credits { margin: 28px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }
+.home h1 .h1a { font-weight: 400; font-style: italic; color: var(--ink); font-size: 0.62em; }
+.home h1 b { font-weight: 800; letter-spacing: 3px; }
