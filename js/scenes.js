@@ -495,7 +495,7 @@ function makeSketch(getScene) {
       for (let k = 0; k < 6; k++) { const ph = (t * 1.5 + k / 6) % 1; p.circle(xr + (k - 3) * 1.5, yC + ph * 40, 4); }
       txt('B', (xl + xr) / 2, yB - 28, 14, p.CENTER, '#222', p.BOLD); txt('C', xr + 14, yC, 14, p.LEFT, '#222', p.BOLD); txt('A', W * 0.05, lake + 16, 14, p.LEFT, '#222', p.BOLD);
       dash(xl, lake, W * 0.62, lake); dash((xl + xr) / 2, yB - 10, W * 0.62, yB - 10); dash(xr, yC, W * 0.62, yC);
-      dim(W * 0.6, yB - 10, lake, 'z_B = ' + s.zb.toFixed(1) + ' m'); dim(W * 0.6, lake, yC, 'H = ' + s.H.toFixed(1) + ' m');
+      dim(W * 0.6, yB - 10, lake, (s.lb || 'z_B') + ' = ' + s.zb.toFixed(1) + ' m'); dim(W * 0.6, lake, yC, (s.lh || 'H') + ' = ' + s.H.toFixed(2) + ' m');
       txt('v = ' + s.v.toFixed(2) + ' m/s', W * 0.74, H * 0.3, 14, p.LEFT, '#222', p.BOLD);
       txt('P_B = ' + kpa(s.pB) + ' (abs)', W * 0.74, H * 0.38, 14, p.LEFT, s.cav ? '#C00' : COL.red, p.BOLD);
       if (s.cav) { txt('KAVITACION!', W * 0.74, H * 0.47, 15, p.LEFT, '#C00', p.BOLD); for (let k = 0; k < 6; k++) { p.noFill(); p.stroke('#fff'); p.strokeWeight(1.5); p.circle((xl + xr) / 2 + 20 * Math.sin(t * 3 + k), yB - 10 + 3 * Math.cos(t * 4 + k), 4); } }
@@ -628,6 +628,72 @@ function makeSketch(getScene) {
       for (const fr of [0.2, 0.5, 0.8]) { const x = W * 0.04 + fr * W * 0.92; const yy = yL + (yR - yL) * (x - W * 0.04) / (W * 0.92); p.noStroke(); p.fill(COL.water); p.rect(x - 4, yy, 8, yc - d / 2 - yy); p.stroke('#555'); p.strokeWeight(1); p.noFill(); p.rect(x - 5, hTop - 10, 10, yc - d / 2 - hTop + 10); }
       if (s.gauges) { txt('p₁ = ' + s.gauges[0].toFixed(1) + ' kPa', W * 0.08, yc + d / 2 + 20, 12, p.LEFT); txt('p₂ = ' + s.gauges[1].toFixed(1) + ' kPa', W * 0.92, yc + d / 2 + 20, 12, p.RIGHT); }
       txt('L = ' + s.L + ' m,  v = ' + s.v.toFixed(3) + ' m/s', W * 0.5, yc + d / 2 + 20, 12, p.CENTER, '#333');
+    };
+
+    S.wing = s => {
+      const cx = W * 0.42, cy = H * 0.52, C = Math.min(W * 0.5, 360), al = 0.09;
+      const prof = []; for (let i = 0; i <= 40; i++) { const x = (1 - Math.cos(Math.PI * i / 40)) / 2; const yt = 0.6 * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1015 * x ** 4); const yc = x < 0.4 ? 0.25 * (0.8 * x - x * x) : 0.111 * (0.2 + 0.8 * x - x * x); prof.push([x, yc + yt, yc - yt]); }
+      const tr = (x, y) => [cx - C / 2 + C * (x * Math.cos(al) + y * Math.sin(al)), cy - C * (-x * Math.sin(al) + y * Math.cos(al))];
+      for (let k = 0; k < 4; k++) { const up = k < 2, y0 = up ? cy - 70 - 26 * k : cy + 50 + 26 * (k - 2); p.noFill(); p.stroke('#7FB2D8'); p.strokeWeight(1.2); p.beginShape(); for (let x = 0; x <= W; x += 10) { const b = Math.exp(-(((x - cx) / (C * 0.55)) ** 2)); p.vertex(x, y0 + (up ? -22 : 6) * b); } p.endShape();
+        const sp = (up ? s.vs : s.vp) / 60; p.noStroke(); p.fill(COL.waterD); for (let j = 0; j < 7; j++) { const x = ((t * 80 * sp + j * W / 7) % W); const b = Math.exp(-(((x - cx) / (C * 0.55)) ** 2)); p.circle(x, y0 + (up ? -22 : 6) * b, 4); } }
+      p.stroke(COL.wall); p.strokeWeight(2); p.fill('#D9DDE1'); p.beginShape(); for (const q of prof) p.vertex(...tr(q[0], q[1])); for (let i = prof.length - 1; i >= 0; i--) p.vertex(...tr(prof[i][0], prof[i][2])); p.endShape(p.CLOSE);
+      const [fx0, fy0] = tr(0.35, 0.05); const kF = H * 0.3 / Math.max(s.F, s.G);
+      arrow(fx0, fy0, fx0, fy0 - E('F', s.F * kF), COL.red, 3, 12); txt('F = ' + (s.F / 1000).toFixed(2) + ' kN', fx0 + 10, fy0 - s.F * kF + 10, 13, p.LEFT, COL.red, p.BOLD);
+      arrow(fx0 + 40, fy0 + 10, fx0 + 40, fy0 + 10 + s.G * kF, COL.wall, 3, 12); txt('G = ' + (s.G / 1000).toFixed(2) + ' kN', fx0 + 50, fy0 + s.G * kF, 13, p.LEFT);
+      legend(['v_s = ' + s.vs + ' m/s (sipër)', 'v_p = ' + s.vp + ' m/s (poshtë)', s.F > s.G ? 'F > G: aeroplani ngrihet' : 'F < G: aeroplani nuk mbahet']);
+    };
+
+    S.spray = s => {
+      const bx = W * 0.5, bw = W * 0.26, by = H * 0.42, bb = H * 0.95, k = (bb - by) * 0.045;
+      const ys = by + (bb - by) * 0.35, xt = bx + bw * 0.45, ytip = ys - s.h * k;
+      p.noStroke(); p.fill('#E6D6F0'); p.rect(bx, ys, bw, bb - ys); p.noFill(); p.stroke(COL.wall); p.strokeWeight(2.5); p.rect(bx, by, bw, bb - by, 14, 14, 0, 0);
+      p.stroke(COL.wall); p.strokeWeight(1.5); p.line(xt - 4, bb - 8, xt - 4, ytip); p.line(xt + 4, bb - 8, xt + 4, ytip);
+      const col = Math.min(s.hm, s.h + 0.3), hh = E('col', col * k); p.noStroke(); p.fill('#B98FD0'); p.rect(xt - 3, ys - hh, 6, hh + (bb - 8 - ys));
+      const yn = ytip - 8, pulse = 1 - 0.15 * Math.max(0, Math.sin(t * 3)) * Math.min(1, s.F);
+      p.fill('#C98A55'); p.stroke(COL.wall); p.strokeWeight(2); p.ellipse(W * 0.16, yn, W * 0.16 * pulse, H * 0.2 * pulse);
+      p.noStroke(); p.fill(COL.air); p.rect(W * 0.24, yn - 6, xt - 6 - W * 0.24, 12); p.stroke(COL.wall); p.strokeWeight(2); p.line(W * 0.24, yn - 6, xt - 6, yn - 6); p.line(W * 0.24, yn + 6, xt - 6, yn + 6);
+      arrow(W * 0.16, yn - H * 0.2, W * 0.16, yn - H * 0.11, COL.red, 3, 10); txt('F = ' + s.F.toFixed(2) + ' N', W * 0.16, yn - H * 0.23, 13, p.CENTER, COL.red, p.BOLD);
+      if (!parts.air) parts.air = Array.from({ length: 14 }, () => ({ x: Math.random(), y: Math.random() - 0.5 }));
+      p.noStroke(); p.fill(COL.waterD); for (const q of parts.air) { q.x += 0.004 + s.va / 4000; if (q.x > 1) { q.x = 0; q.y = Math.random() - 0.5; } p.circle(xt + q.x * W * 0.3, yn + q.y * (8 + 30 * q.x), 3); }
+      if (s.hm > s.h) { p.fill('#8E5FB0'); for (let j = 0; j < 10; j++) { const u = ((t * 0.8 + j / 10) % 1); p.circle(xt + 10 + u * W * 0.3, yn + (j % 3 - 1) * 14 * u, 3); } }
+      dash(bx + bw, ys, W * 0.92, ys); dash(xt + 6, ytip, W * 0.92, ytip); dim(W * 0.9, ytip, ys, 'h = ' + s.h.toFixed(1) + ' cm', -1);
+      legend(['v_a = ' + s.va.toFixed(1) + ' m/s', 'h_max = ' + s.hm.toFixed(2) + ' cm', s.hm > s.h ? 'parfumi spërkatet' : 'parfumi nuk arrin majën'], 12, H * 0.72);
+    };
+
+    S.carb = s => {
+      const yc = H * 0.3, R1 = H * 0.16, R2 = R1 / Math.sqrt(s.r), x1 = W * 0.28, x2 = W * 0.4, x3 = W * 0.52, x4 = W * 0.64;
+      const sm = u => 3 * u * u - 2 * u ** 3, cl = u => Math.max(0, Math.min(1, u));
+      const rr = x => R1 + (R2 - R1) * (sm(cl((x - x1) / (x2 - x1))) - sm(cl((x - x3) / (x4 - x3))));
+      p.noStroke(); p.fill(COL.air); p.beginShape(); for (let x = 0; x <= W; x += 5) p.vertex(x, yc - rr(x)); for (let x = W; x >= 0; x -= 5) p.vertex(x, yc + rr(x)); p.endShape(p.CLOSE);
+      p.noFill(); p.stroke(COL.wall); p.strokeWeight(2.5); p.beginShape(); for (let x = 0; x <= W; x += 5) p.vertex(x, yc - rr(x)); p.endShape(); p.beginShape(); for (let x = 0; x <= W; x += 5) p.vertex(x, yc + rr(x)); p.endShape();
+      if (!parts.c) parts.c = Array.from({ length: 30 }, () => ({ x: Math.random() * W, y: Math.random() - 0.5 }));
+      p.noStroke(); p.fill(COL.grey); for (const q of parts.c) { q.x += (0.6 + s.v1 * 0.12) * R1 / rr(q.x) * R1 / rr(q.x); if (q.x > W) { q.x = 0; q.y = Math.random() - 0.5; } p.circle(q.x, yc + q.y * 1.6 * rr(q.x), 3.5); }
+      const xm = (x2 + x3) / 2, k = H * 0.045, yt = yc + R2, yf = yt + s.h * k, cb = Math.min(H * 0.97, yf + H * 0.2);
+      p.noStroke(); p.fill(COL.oil); p.rect(W * 0.32, yf, W * 0.36, cb - yf); p.noFill(); p.stroke(COL.wall); p.strokeWeight(2.5); p.rect(W * 0.32, Math.min(yf - 20, yt + 30), W * 0.36, cb - Math.min(yf - 20, yt + 30));
+      p.strokeWeight(1.5); p.line(xm - 4, yt, xm - 4, cb - 6); p.line(xm + 4, yt, xm + 4, cb - 6);
+      const hh = E('col', Math.min(s.hm, s.h) * k); p.noStroke(); p.fill('#E0B040'); p.rect(xm - 3, yf - hh, 6, cb - 6 - yf + hh);
+      if (s.hm > s.h) { p.fill('#C9952A'); for (let j = 0; j < 8; j++) { const u = (t * 1.2 + j / 8) % 1; p.circle(xm + u * W * 0.3, yt - 4 - 18 * Math.sin(u * 3), 3); } }
+      dash(xm + 6, yt, W * 0.8, yt); dash(W * 0.68, yf, W * 0.8, yf); dim(W * 0.78, yt, yf, 'h = ' + s.h.toFixed(1) + ' cm', 1);
+      legend(['v₁ = ' + s.v1.toFixed(1) + ' m/s,  v₂ = ' + s.v2.toFixed(1) + ' m/s', 'h_max = ' + s.hm.toFixed(2) + ' cm', s.hm > s.h ? 'benzina thithet' : 'benzina nuk arrin fytin'], 12, H * 0.62);
+    };
+
+    S.building = s => {
+      const G0 = H * 0.92, sc = (H * 0.8) / (s.z0 + 3), y = z => G0 - z * sc;
+      const rx = W * 0.05, rw = W * 0.18; ground(0, W, G0);
+      p.noStroke(); p.fill(COL.water); p.rect(rx, y(s.z0), rw, 2.5 * sc); p.noFill(); p.stroke(COL.wall); p.strokeWeight(2); p.rect(rx, y(s.z0 + 1.5), rw, 4 * sc);
+      p.line(rx + 10, y(s.z0 - 2.5), rx + 10, G0); p.line(rx + rw - 10, y(s.z0 - 2.5), rx + rw - 10, G0);
+      const bx = W * 0.6, bw = W * 0.2, xv = bx + bw * 0.25, xn = bx + bw;
+      p.stroke(COL.wall); p.strokeWeight(1.2); p.noFill(); p.rect(bx, y(s.z2 + 3), bw, G0 - y(s.z2 + 3));
+      const w1 = Math.max(5, s.d1 / 14), w2 = Math.max(4, s.d2 / 14), w3 = Math.max(3, s.d3 / 10);
+      const xr = rx + rw / 2; p.stroke(COL.water); p.strokeWeight(w1); p.noFill(); p.line(xr, y(s.z0 - 2.5), xr, G0 - w1 / 2 - 2); p.line(xr, G0 - w1 / 2 - 2, xv, G0 - w1 / 2 - 2);
+      p.strokeWeight(w2); p.line(xv, G0 - w1 / 2 - 2, xv, y(s.z2)); p.line(xv, y(s.z2), xn, y(s.z2));
+      const path = [[xr, y(s.z0 - 2.5)], [xr, G0 - w1 / 2 - 2], [xv, G0 - w1 / 2 - 2], [xv, y(s.z2)], [xn, y(s.z2)]];
+      const L = path.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - path[i][0], q[1] - path[i][1]), 0);
+      p.noStroke(); p.fill(COL.waterD); for (let j = 0; j < 20; j++) { let u = ((t * 0.05 * s.v3 / 4 + j / 20) % 1) * L; for (let i = 1; i < path.length; i++) { const sl = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); if (u <= sl) { p.circle(path[i - 1][0] + (path[i][0] - path[i - 1][0]) * u / sl, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * u / sl, 4); break; } u -= sl; } }
+      p.noFill(); p.stroke(COL.water); p.strokeWeight(w3); p.beginShape(); for (let k = 0; k < 30; k++) { const tt = k * 0.05; const xx = xn + s.v3 * tt * sc, yy = y(s.z2) + 0.5 * 9.81 * tt * tt * sc; if (yy > G0 || xx > W) break; p.vertex(xx, yy); } p.endShape();
+      p.stroke(COL.red); p.strokeWeight(1.5); p.drawingContext.setLineDash([6, 5]); p.line(rx, y(s.z0), W, y(s.z0)); p.drawingContext.setLineDash([]); txt('vija energjetike', W * 0.98, y(s.z0) - 10, 11, p.RIGHT, COL.red);
+      dim(rx + rw + 22, y(s.z0), G0, 'z₀ = ' + s.z0 + ' m', 1); dim(bx - 12, y(s.z2), G0, 'z₂ = ' + s.z2 + ' m', -1);
+      legend(['v₃ = ' + s.v3.toFixed(2) + ' m/s', 'P₁ = ' + kpa(s.p1), 'P₂ = ' + kpa(s.p2)], W * 0.3, H * 0.12);
     };
 
     p.draw = function () {
