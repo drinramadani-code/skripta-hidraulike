@@ -87,3 +87,19 @@ main { min-width: 0; padding: 26px clamp(10px, 2.5vw, 34px) 40px; width: 100%; }
   .side-card { border-left: 0; padding-left: 0; }
   main { padding: 10px 6px 30px; }
 }
+
+/* stars, practice mode, extra pages */
+.st { font-style: normal; color: #8a6d1d; letter-spacing: 1px; font-size: .85em; }
+.side a .st { font-size: 11px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.quiz-note { font-style: italic; color: var(--mute); margin: 0 0 8px; }
+.qrow { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.qrow input { width: 130px; font: inherit; padding: 4px 8px; border: 1px solid var(--ink); border-radius: 0; }
+.qrow b.ok { color: #2f7a3e; } .qrow b.no { color: #b3261e; }
+.quiz-msg { font-weight: bold; margin-top: 6px; }
+#sliders.locked { pointer-events: none; opacity: .75; }
+.ush { border-top: 1px solid var(--line); padding: 10px 0 6px; }
+.ush p { margin: 4px 0; text-align: justify; }
+.ush .ans { font-weight: bold; }
+.ush-h { text-align: left; font-size: 18px; margin: 26px 0 8px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+.side a.ush-link { font-style: italic; }
