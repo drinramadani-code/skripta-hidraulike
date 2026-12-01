@@ -61,8 +61,8 @@ function makeSketch(getScene) {
     const panel = lines => {
       if (!lines || !lines.length) return;
       p.textSize(13 * (W < 500 ? 0.95 : 1.1)); const w = Math.max(...lines.map(l => p.textWidth(l))) + 22, h = lines.length * 20 + 12, x = W - w - 8, y = 8;
-      p.stroke(COL.red); p.strokeWeight(1.5); p.fill('#FBECEC'); p.rect(x, y, w, h, 4);
-      lines.forEach((l, i) => txt(l, x + 11, y + 16 + i * 20, 13, p.LEFT, i === lines.length - 1 ? COL.red : '#222', i === lines.length - 1 ? p.BOLD : p.NORMAL));
+      p.stroke('#161616'); p.strokeWeight(1); p.fill('#F6F5F1'); p.rect(x, y, w, h, 0);
+      lines.forEach((l, i) => txt(l, x + 11, y + 16 + i * 20, 13, p.LEFT, '#161616', i === lines.length - 1 ? p.BOLD : p.NORMAL));
     };
     const termBars = (x, y, w, h, items, title) => {
       const mx = Math.max(...items.map(i => Math.abs(i[1])), 1e-6); const zero = x + w * 0.42, sc = (w * 0.36) / mx; const rh = Math.min(34, (h - 60) / items.length);

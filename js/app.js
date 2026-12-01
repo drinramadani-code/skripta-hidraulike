@@ -48,7 +48,7 @@
     const t = TASKS.find(x => x.n === n); if (!t) return showHome();
     state.task = t; state.vals = {}; t.params.forEach(p => state.vals[p.key] = p.v);
     $('home').hidden = true; $('task').hidden = false;
-    $('badge').textContent = 'Detyra ' + n; $('title').textContent = t.title; $('topic').textContent = TOPICS[t.topic];
+    $('badge').textContent = 'Detyra ' + n; $('title').textContent = t.title; $('topic').textContent = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][Object.keys(TOPICS).indexOf(t.topic)] + '. ' + TOPICS[t.topic];
     $('stmt').innerHTML = t.stmt; katexIn($('stmt'));
     const sl = $('sliders'); sl.innerHTML = '';
     t.params.forEach(p => {
@@ -60,7 +60,7 @@
     });
     const hasFig = ![7, 54].includes(n);
     $('figWrap').hidden = !hasFig;
-    if (hasFig) { $('fig').src = 'figs/d' + n + '.jpg'; $('figCap').textContent = 'Figura ' + n + '. ' + t.title; }
+    if (hasFig) { $('fig').src = 'figs/d' + n + '.jpg'; $('figCap').textContent = 'Fig. ' + n + '. ' + t.title; }
     $('prev').href = '#d' + (n > 1 ? n - 1 : 60); $('next').href = '#d' + (n < 60 ? n + 1 : 1);
     $('pg').textContent = n + ' / 60';
     document.querySelectorAll('#list a').forEach(a => a.classList.toggle('on', +a.dataset.n === n));
