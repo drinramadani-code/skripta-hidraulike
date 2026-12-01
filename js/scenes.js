@@ -1,9 +1,9 @@
 /* Skenat e animuara me p5.js (instance mode). */
 const COL = {
   water: '#86C5EC', waterD: '#2E7FB8', hg: '#ABABAB', oil: '#F1C962', gly: '#BFE3A6', sea: '#5FA8D8',
-  air: '#EEF4FA', mazut: '#C98A55', wall: '#2B2B2B', red: '#9B1C1C', grey: '#8A8A8A', bg: '#FFFFFF', soft: '#F4F4F2'
+  air: '#EEF4FA', mazut: '#C98A55', alc: '#D9C2EA', naft: '#D8B57A', benz: '#F2DE8C', wall: '#2B2B2B', red: '#9B1C1C', grey: '#8A8A8A', bg: '#FFFFFF', soft: '#F4F4F2'
 };
-const DENS = { water: 1000, oil: 850, gly: 1260, sea: 1025, hg: 13600 };
+const DENS = { water: 1000, oil: 850, gly: 1260, sea: 1025, hg: 13600, alc: 790, naft: 850, benz: 740 };
 
 function plain(s) {
   return s.replace(/\\rho_\{?([A-Za-z]+)\}?/g, 'ρ$1').replace(/\\rho/g, 'ρ').replace(/\\gamma_\{?([A-Za-z0-9]+)\}?/g, 'γ$1')
@@ -163,7 +163,7 @@ function makeSketch(getScene) {
         p.stroke(COL.wall); p.strokeWeight(2); p.arc((xl + xr) / 2, bot, 2 * r + wt, 2 * r + wt, 0, p.PI); p.arc((xl + xr) / 2, bot, 2 * r - wt, 2 * r - wt, 0, p.PI);
         for (const x of [xl, xr]) { p.line(x - wt / 2, yp + dp / 2, x - wt / 2, bot); p.line(x + wt / 2, yp + dp / 2, x + wt / 2, bot); }
         dash(xl, lL, xr + 70, lL); dash(xr, lR, xr + 70, lR); dim(xr + 62, lR, lL, 'Δh = ' + (hv * 1000).toFixed(0) + ' mm');
-        txt('ujë', xl - 14, (yp + lL) / 2 + 20, 13, p.RIGHT, COL.waterD); txt('ujë', xr + 14, (yp + lR) / 2 + 10, 13, p.LEFT, COL.waterD);
+        txt(s.liqName || 'ujë', xl - 14, (yp + lL) / 2 + 20, 13, p.RIGHT, COL.waterD); txt(s.liqName || 'ujë', xr + 14, (yp + lR) / 2 + 10, 13, p.LEFT, COL.waterD);
         txt('mërkur (Hg)', xr + 22, bot, 13, p.LEFT);
         txt('p_A > p_B: mërkuri shtyhet poshtë nga ana e A', 14, H - 12, 13, p.LEFT, COL.red);
         panel(s.info);
@@ -183,7 +183,7 @@ function makeSketch(getScene) {
         for (const x of [xl, xr]) { p.line(x - wt / 2, top, x - wt / 2, yb - dp / 2); p.line(x + wt / 2, top, x + wt / 2, yb - dp / 2); }
         dash(xl, lvA, xr + 70, lvA); dash(xr, lvB, xr + 70, lvB); dim(xr + 62, lvA, lvB, 'Δh = ' + hv.toFixed(2) + ' m');
         txt('vaj', (xl + xr) / 2, top - 4, 13, p.CENTER, '#7a5a00', p.BOLD);
-        txt('ujë', xl - 14, (lvA + yb) / 2, 13, p.RIGHT, COL.waterD); txt('ujë', xr + 14, (lvB + yb) / 2, 13, p.LEFT, COL.waterD);
+        txt(s.liqName || 'ujë', xl - 14, (lvA + yb) / 2, 13, p.RIGHT, COL.waterD); txt(s.liqName || 'ujë', xr + 14, (lvB + yb) / 2, 13, p.LEFT, COL.waterD);
         panel(s.info);
         return;
       }
@@ -195,7 +195,7 @@ function makeSketch(getScene) {
       p.stroke(COL.wall); p.strokeWeight(3); p.fill(COL.water); p.circle(xl, pyC, 60); txt('A', xl, pyC, 15, p.CENTER, '#123', p.BOLD);
       p.noStroke(); p.fill(COL.water); p.rect(xl - wt / 2, pyC + 28, wt, lL - pyC - 28);
       p.stroke(COL.wall); p.strokeWeight(2); p.line(xl - wt / 2, pyC + 29, xl - wt / 2, bot); p.line(xl + wt / 2, pyC + 29, xl + wt / 2, bot);
-      dim(xl - 50, pyC, lL, 'h₁ (ujë)', -1); dash(xl - 55, pyC, xl, pyC);
+      dim(xl - 50, pyC, lL, 'h₁ (' + (s.liqName || 'ujë') + ')', -1); dash(xl - 55, pyC, xl, pyC);
       p.noStroke(); p.fill(man); p.rect(xl - wt / 2, lL, wt, bot - lL); p.rect(xr - wt / 2, lR, wt, bot - lR);
       p.noFill(); p.stroke(man); p.strokeWeight(wt); p.arc(cx, bot, 2 * r, 2 * r, 0, p.PI);
       p.stroke(COL.wall); p.strokeWeight(2); p.arc(cx, bot, 2 * r + wt, 2 * r + wt, 0, p.PI); p.arc(cx, bot, 2 * r - wt, 2 * r - wt, 0, p.PI);
@@ -700,7 +700,9 @@ function makeSketch(getScene) {
       p.background(255); t += 1 / 40;
       const sc = getScene(); if (!sc) return;
       if (sc.type !== lastType) { p.reset(); lastType = sc.type; }
+      const w0 = COL.water; if (sc.liq && COL[sc.liq]) COL.water = COL[sc.liq];
       try { (S[sc.type] || (() => txt('—', W / 2, H / 2)))(sc); } catch (e) { console.error(e); }
+      COL.water = w0;
     };
   };
 }
