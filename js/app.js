@@ -20,8 +20,7 @@
       const u = document.createElement('a'); u.href = '#ushtrime-' + k; u.className = 'ush-link'; u.innerHTML = 'Ushtrime <span>· me përgjigje</span>'; list.appendChild(u);
     }
     const tv = document.createElement('a'); tv.href = '#provo'; tv.className = 'ush-link'; tv.innerHTML = 'Testo veten <span>· detyrë e rastësishme</span>'; list.insertBefore(tv, list.firstChild);
-    const h8 = document.createElement('h4'); h8.textContent = 'VIII. Jeta e përditshme'; list.appendChild(h8);
-    const j = document.createElement('a'); j.href = '#jeta'; j.innerHTML = 'Hidraulika <span>· në jetën e përditshme</span>'; list.appendChild(j);
+
     const cards = $('cards'); cards.innerHTML = '';
     const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
     Object.entries(TOPICS).forEach(([k, name], ti) => {
@@ -42,7 +41,7 @@
   function num(s) { const m = String(s).replace(/\\,/g, '').replace(/\s/g, '').match(/-?\d+(\.\d+)?(e-?\d+)?/i); return m ? parseFloat(m[0]) : NaN; }
   function unitOf(s) { return String(s).replace(/\\,/g, '').replace(/^\s*-?[\d.]+(e-?\d+)?\s*/i, ''); }
   function close(a, b) { return isFinite(a) && isFinite(b) && Math.abs(a - b) <= Math.max(0.02 * Math.abs(b), 1e-9); }
-  function pages(show) { ['home', 'task', 'ush', 'jeta'].forEach(id => { $(id).hidden = id !== show; }); }
+  function pages(show) { ['home', 'task', 'ush'].forEach(id => { $(id).hidden = id !== show; }); }
 
   function fmtVal(p, v) { const dec = (String(p.step).split('.')[1] || '').length; return Number(v).toFixed(dec); }
 
@@ -145,23 +144,10 @@
     const tgt = key && document.getElementById('uh-' + key); if (tgt) tgt.scrollIntoView(); else window.scrollTo({ top: 0 });
   }
 
-  /* ---------- VIII. Jeta e përditshme ---------- */
-  function showJeta() {
-    state.task = null; state.scene = null; pages('jeta');
-    const J = EXTRA.JETA;
-    let html = `<p class="stmt">${J.intro}</p>`;
-    J.sec.forEach(s => { html += `<h3 class="ush-h">${s.t}</h3>` + s.p.map(x => `<p class="stmt">${x}</p>`).join('') + `<p class="cap">Lidhja me detyrat: ${s.tasks.replace(/(\d+)/g, '<a href="#d$1">$1</a>')}.</p>`; });
-    html += '<h3 class="ush-h">Ku e takon hidraulikën secili drejtim</h3>' + J.dep.map(([n, t]) => `<p class="stmt"><b>${n}:</b> ${t}</p>`).join('');
-    $('jetaBody').innerHTML = html; katexIn($('jetaBody'));
-    $('pg').textContent = 'VIII'; document.title = 'Hidraulika në jetën e përditshme'; $('side').classList.remove('open');
-    document.querySelectorAll('#list a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#jeta'));
-    window.scrollTo({ top: 0 });
-  }
-
   function route() {
     const h = location.hash, m = h.match(/^#d(\d+)$/), u = h.match(/^#ushtrime(?:-([a-z]+))?$/);
     if (h === '#provo') { goRandom(); return; }
-    if (m) showTask(+m[1]); else if (u) showUsh(u[1]); else if (h === '#jeta') showJeta(); else showHome();
+    if (m) showTask(+m[1]); else if (u) showUsh(u[1]); else showHome();
   }
 
   $('reset').addEventListener('click', () => { if (state.task) showTask(state.task.n); });

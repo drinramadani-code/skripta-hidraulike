@@ -1,4 +1,4 @@
-/* Gjeneruar nga extra.py: yjet e vështirësisë, ushtrimet me përgjigje dhe kapitulli VIII. */
+/* Gjeneruar nga extra.py: yjet e vështirësisë dhe ushtrimet me përgjigje. */
 const EXTRA = {
 "DIFF": {
 "1": 1,
@@ -451,88 +451,5 @@ const EXTRA = {
 ]
 ]
 }
-],
-"JETA": {
-"intro": "Ligjet që u përdorën në detyrat e kësaj përmbledhjeje nuk mbeten vetëm në letër. Ky kapitull i lidh temat e kapitujve I–VII me pajisje dhe dukuri që i takojmë çdo ditë, në rrugë, në shtëpi dhe në industri. Pranë çdo teme janë shënuar detyrat përkatëse, që lexuesi të kthehet te llogaritja konkrete.",
-"sec": [
-{
-"t": "Hidrostatika: digat, zhytja dhe kullat e ujit",
-"tasks": "Detyrat 1–8",
-"p": [
-"Presioni në një lëng në qetësi rritet me thellësinë, $p = \\rho g h$. Prandaj muri i një dige është shumë më i trashë poshtë se lart: në thellësinë $100\\ m$ uji ushtron mbipresion rreth $981\\ kPa$, afërsisht dhjetë herë sa presioni atmosferik.",
-"Zhytësit e ndiejnë këtë drejtpërdrejt: çdo $10\\ m$ ujë deti shtojnë rreth $1\\ bar$ presion (Detyra 5). Kullat e ujit dhe rezervuarët në kodra e furnizojnë lagjen pa pompë, sepse lartësia e ujit jep presionin: një rezervuar $30\\ m$ mbi rubinetin jep rreth $294\\ kPa$ mbipresion.",
-"Edhe në spital vlen i njëjti ligj: qesja e serumit varet rreth $1\\ m$ mbi krahun e pacientit, sepse shtylla e lëngut prej një metri jep afërsisht $10\\ kPa$ (rreth $74\\ mmHg$), më shumë se presioni në venë, dhe lëngu hyn vetvetiu."
 ]
-},
-{
-"t": "Matja e presionit: gomat, gjaku dhe ventilimi",
-"tasks": "Detyrat 9–22",
-"p": [
-"Matësi i presionit të gomave tregon mbipresionin, jo presionin absolut: kur shkruan $2.2\\ bar$, presioni absolut në gomë është rreth $3.2\\ bar$ (Detyra 7).",
-"Presioni i gjakut matet ende në $mmHg$, njësi që vjen nga manometrat me mërkur: $120\\ mmHg$ janë rreth $16\\ kPa$. Manometrat diferencialë, shpesh me gyp të pjerrët për ndjeshmëri më të madhe, përdoren te filtrat e ventilimit dhe të klimatizimit: kur filtri mbushet me pluhur, diferenca e presionit para dhe pas tij rritet.",
-"Në automatizim lëngu zëvendësohet me sensorë elektronikë të presionit, por madhësitë që maten (mbipresioni, vakuumi, diferenca e presioneve) janë të njëjtat që u llogaritën në kapitullin II."
-]
-},
-{
-"t": "Presa hidraulike: frenat, ngritësit dhe ekskavatorët",
-"tasks": "Detyrat 23–25",
-"p": [
-"Sipas ligjit të Paskalit, presioni bartet njësoj në gjithë lëngun. Te frenat e veturës, pedali shtyp pistonin e vogël të cilindrit kryesor dhe presioni bartet nëpër lëngun e frenave te pistonët më të mëdhenj të rrotave, ku forca shumëfishohet.",
-"I njëjti parim punon te ngritësit në servise, te krahët e ekskavatorëve dhe te presat në prodhimtari. Forca shumëfishohet, por energjia jo: pistoni i vogël duhet të lëvizë shumë më tepër se i madhi (ushtrimi U.III.4)."
-]
-},
-{
-"t": "Ekuacioni i Bernulit: krahët, spërkatësit dhe karburatori",
-"tasks": "Detyrat 26–35 dhe 49",
-"p": [
-"Aty ku fluidi rrjedh më shpejt, presioni është më i vogël. Kështu ngrihet krahu i aeroplanit (Detyra 34), kështu spërkat parfumi (Detyra 35) dhe kështu karburatori e thith benzinën në rrymën e ajrit (Detyra 49).",
-"Gjatë erërave të forta, ajri i shpejtë mbi çati e ul presionin sipër saj, ndërsa brenda shtëpisë presioni mbetet më i madh; prandaj çatitë e lehta mund të ngrihen. Te zorra e zjarrfikësve dhe te grykat e ujitjes, ngushtimi në dalje e kthen presionin në shpejtësi (Detyra 33)."
-]
-},
-{
-"t": "Rrjedhja nga enët: ujësjellësi, sifoni dhe shatërvanët",
-"tasks": "Detyrat 36–44",
-"p": [
-"Në një ujësjellës pa pompë, shpejtësia dhe presioni në dalje varen nga lartësia e ujit në rezervuar (Detyra 44). Në katet e larta presioni është më i vogël, prandaj ndërtesat e larta kanë pompa shtesë (hidroforë).",
-"Sifoni përdoret për zbrazjen e akuariumeve, për kalimin e karburantit dhe për marrjen e ujit nga liqenet (Detyrat 36, 39 dhe 43). Ai punon vetëm nëse pika më e lartë nuk është më shumë se rreth $10\\ m$ mbi sipërfaqen e lëngut, sepse atmosfera nuk mund të mbajë një shtyllë uji më të lartë.",
-"Shpejtësia e daljes nga një vrimë është e njëjtë me atë të një trupi që bie lirisht nga lartësia e sipërfaqes, $v = \\sqrt{2gh}$. Kjo vlen për bidonin, cisternën dhe shatërvanin (Detyrat 37 dhe 41)."
-]
-},
-{
-"t": "Tubi Pitot dhe Venturi: shpejtësia e aeroplanit dhe matja e prurjes",
-"tasks": "Detyrat 45–49",
-"p": [
-"Çdo aeroplan ka tuba Pitot në trup ose në krah. Treguesi i shpejtësisë mat diferencën ndërmjet presionit total dhe atij statik dhe e kthen në shpejtësi, njësoj si në Detyrën 48. Kur tubat Pitot bllokohen nga akulli, leximi i shpejtësisë bëhet i gabuar, prandaj ata ngrohen gjatë fluturimit.",
-"Ujëmatësi Venturi përdoret për matjen e prurjes në rrjetet e ujit dhe në industri (Detyrat 45 dhe 46). Ngushtimi Venturi përdoret edhe te injektorët që thithin plehra në sistemet e ujitjes dhe te maskat e oksigjenit në spitale, të cilat e përziejnë oksigjenin me ajrin në një raport të caktuar."
-]
-},
-{
-"t": "Humbjet, pompat dhe turbinat: ngrohja qendrore dhe hidrocentralet",
-"tasks": "Detyrat 50–60",
-"p": [
-"Te ngrohja qendrore, uji qarkullon në një qark të mbyllur: pompa nuk e ngre ujin në lartësi, por mbulon vetëm humbjet gjatësore dhe lokale në gypa, radiatorë dhe valvola.",
-"Te hidrocentralet, turbina e shndërron rënien e ujit në punë mekanike (Detyra 57), ndërsa humbjet në tubacion e zvogëlojnë fuqinë që merret. Për prurje të njëjtë, humbja gjatësore është afërsisht në përpjesëtim të zhdrejtë me $d^5$: një gyp pak më i gjerë i zvogëlon humbjet shumë.",
-"Te naftësjellësit dhe tubacionet e mazutit (Detyra 55), viskoziteti i madh kërkon pompa të fuqishme; prandaj lëngjet e trasha shpesh ngrohen para transportit."
-]
-}
-],
-"dep": [
-[
-"Mekatronikë (MEK)",
-"aktuatorët hidraulikë dhe pneumatikë, sensorët e presionit dhe të prurjes, sistemet e rregullimit dhe robotika."
-],
-[
-"Prodhimtari dhe Inxhinieri Industriale (PII)",
-"presat hidraulike, makinat e derdhjes nën presion, sistemet e lubrifikimit dhe të ftohjes së veglave."
-],
-[
-"Termoenergjetikë dhe Energji të Ripërtëritshme (TER)",
-"hidrocentralet, ngrohja qendrore, pompat e nxehtësisë dhe rrjetet e furnizimit me ujë."
-],
-[
-"Dizajn Inxhinierik dhe Automjete (DIA)",
-"frenat hidraulike, sistemi i karburantit dhe injektimi, ftohja e motorit dhe timoni hidraulik."
-]
-]
-}
 };
