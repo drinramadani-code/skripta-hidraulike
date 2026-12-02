@@ -15,7 +15,7 @@
       const h = document.createElement('h4'); h.textContent = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][Object.keys(TOPICS).indexOf(k)] + '. ' + name; list.appendChild(h);
       TASKS.filter(t => t.topic === k).forEach(t => {
         const a = document.createElement('a'); a.href = '#d' + t.n; a.dataset.n = t.n;
-        a.innerHTML = `Detyra ${t.n} <i class="st">${stars(t.n)}</i> <span>· ${t.title}</span>`; list.appendChild(a);
+        a.innerHTML = `Detyra ${t.n} <span>· ${t.title}</span>`; list.appendChild(a);
       });
       const u = document.createElement('a'); u.href = '#ushtrime-' + k; u.className = 'ush-link'; u.innerHTML = 'Ushtrime <span>· me përgjigje</span>'; list.appendChild(u);
     }
@@ -28,7 +28,7 @@
       TASKS.filter(t => t.topic === k).forEach(t => {
       const a = document.createElement('a'); a.href = '#d' + t.n;
       const img = [7, 54].includes(t.n) ? '' : `<img loading="lazy" src="figs/d${t.n}.jpg" alt="">`;
-      a.innerHTML = `${img}<b>Detyra ${t.n} <i class="st">${stars(t.n)}</i></b><small>${t.title}</small>`; cards.appendChild(a);
+      a.innerHTML = `${img}<b>Detyra ${t.n}</b><small>${t.title}</small>`; cards.appendChild(a);
       });
     });
     $('search').addEventListener('input', e => {
@@ -57,7 +57,7 @@
     const t = TASKS.find(x => x.n === n); if (!t) return showHome();
     state.task = t; state.vals = {}; t.params.forEach(p => state.vals[p.key] = p.v);
     pages('task'); quizOff();
-    $('badge').innerHTML = 'Detyra ' + n + ' <i class="st">' + stars(n) + '</i>'; $('title').textContent = t.title; $('topic').textContent = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][Object.keys(TOPICS).indexOf(t.topic)] + '. ' + TOPICS[t.topic];
+    $('badge').textContent = 'Detyra ' + n; $('title').textContent = t.title; $('topic').textContent = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][Object.keys(TOPICS).indexOf(t.topic)] + '. ' + TOPICS[t.topic];
     $('stmt').innerHTML = t.stmt; katexIn($('stmt'));
     const sl = $('sliders'); sl.innerHTML = '';
     t.params.forEach(p => {
