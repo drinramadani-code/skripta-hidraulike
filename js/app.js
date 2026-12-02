@@ -19,6 +19,7 @@
       });
       const u = document.createElement('a'); u.href = '#ushtrime-' + k; u.className = 'ush-link'; u.innerHTML = 'Ushtrime <span>· me përgjigje</span>'; list.appendChild(u);
     }
+    const tv = document.createElement('a'); tv.href = '#provo'; tv.className = 'ush-link'; tv.innerHTML = 'Testo veten <span>· detyrë e rastësishme</span>'; list.insertBefore(tv, list.firstChild);
     const h8 = document.createElement('h4'); h8.textContent = 'VIII. Jeta e përditshme'; list.appendChild(h8);
     const j = document.createElement('a'); j.href = '#jeta'; j.innerHTML = 'Hidraulika <span>· në jetën e përditshme</span>'; list.appendChild(j);
     const cards = $('cards'); cards.innerHTML = '';
@@ -75,6 +76,7 @@
     document.querySelectorAll('#list a').forEach(a => a.classList.toggle('on', +a.dataset.n === n));
     document.title = `Detyra ${n} – ${t.title} · Hidraulikë`;
     update();
+    if (quiz.pending) { quiz.pending = false; quizOn(); }
     if (window.sketch && window.sketch.reset) { window.sketch.reset(); const r = state.scene && state.scene.img ? 1.05 : state.scene && state.scene.type === 'vventuri' ? 0.95 : 0.62; setTimeout(() => window.sketch.setAspect(r), 0); }
     $('side').classList.remove('open');
     window.scrollTo({ top: 0 });
@@ -82,7 +84,9 @@
   function showHome() { state.task = null; state.scene = null; pages('home'); $('pg').textContent = ''; document.querySelectorAll('#list a').forEach(a => a.classList.remove('on')); }
 
   /* ---------- Provo vetë: random data, answer inputs, check ---------- */
-  const quiz = { on: false, res: null };
+  const quiz = { on: false, res: null, pending: false };
+  function randomTask() { let n; do { n = 1 + Math.floor(Math.random() * TASKS.length); } while (state.task && n === state.task.n && TASKS.length > 1); return n; }
+  function goRandom() { quiz.pending = true; const n = randomTask(); if (location.hash === '#d' + n) { showTask(n); } else location.hash = '#d' + n; }
   function snap(p, x) { const k = Math.round((x - p.min) / p.step); return Math.min(p.max, Math.max(p.min, +(p.min + k * p.step).toFixed(6))); }
   function randomVals(t) {
     for (let tries = 0; tries < 40; tries++) {
@@ -105,6 +109,11 @@
   function quizOff() { quiz.on = false; $('quiz').hidden = true; $('solCard').hidden = false; const c = document.querySelector('.canvas-card'); if (c) c.hidden = false; $('sliders').classList.remove('locked'); $('quizBtn').textContent = 'Provo vetë'; }
   $('quizBtn').addEventListener('click', () => quiz.on ? quizOff() : quizOn());
   $('quizNew').addEventListener('click', quizNew);
+  $('quizRand').addEventListener('click', goRandom);
+  $('ushRand').addEventListener('click', () => {
+    const all = [...document.querySelectorAll('#ushList .ush')]; all.forEach(x => x.classList.remove('pick'));
+    const d = all[Math.floor(Math.random() * all.length)]; d.classList.add('pick'); d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
   $('quizShow').addEventListener('click', () => { $('solCard').hidden = false; $('solCard').scrollIntoView({ behavior: 'smooth' }); });
   $('quizCheck').addEventListener('click', () => {
     let ok = 0;
@@ -120,7 +129,7 @@
     keys.forEach((k, i) => {
       html += `<h3 id="uh-${k}" class="ush-h">${roman[i]}. ${TOPICS[k]}</h3>`;
       EXTRA.USH.filter(u => u.key === k).forEach(u => {
-        html += `<div class="ush" data-id="${u.id}"><p><b>${u.id}</b> ${u.stmt}</p>` + u.ans.map((a, j) => `<label class="qrow"><span>${tex(a[0])} =</span><input type="text" inputmode="decimal" autocomplete="off"> <span>${a[2]}</span> <b></b></label>`).join('') +
+        html += `<div class="ush" data-id="${u.id}"><p><b>${u.id}</b> ${u.stmt}</p><img class="ush-fig" loading="lazy" src="figs/u/${u.id.replace(/\./g, '_')}.jpg" alt="Figura për ${u.id}">` + u.ans.map((a, j) => `<label class="qrow"><span>${tex(a[0])} =</span><input type="text" inputmode="decimal" autocomplete="off"> <span>${a[2]}</span> <b></b></label>`).join('') +
           `<div class="btns"><button class="btn uc">Kontrollo</button> <button class="btn us">Shfaq përgjigjen</button></div><p class="ans" hidden>${u.ans.map(a => tex(a[0] + ' \\approx ' + Number(a[1]).toFixed(a[3]) + (a[2] ? '\\ ' + a[2] : ''))).join(', &nbsp; ')}</p></div>`;
       });
     });
@@ -151,6 +160,7 @@
 
   function route() {
     const h = location.hash, m = h.match(/^#d(\d+)$/), u = h.match(/^#ushtrime(?:-([a-z]+))?$/);
+    if (h === '#provo') { goRandom(); return; }
     if (m) showTask(+m[1]); else if (u) showUsh(u[1]); else if (h === '#jeta') showJeta(); else showHome();
   }
 

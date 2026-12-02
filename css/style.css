@@ -103,3 +103,5 @@ main { min-width: 0; padding: 26px clamp(10px, 2.5vw, 34px) 40px; width: 100%; }
 .ush .ans { font-weight: bold; }
 .ush-h { text-align: left; font-size: 18px; margin: 26px 0 8px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
 .side a.ush-link { font-style: italic; }
+.ush-fig { display: block; margin: 8px auto; max-width: min(100%, 420px); max-height: 230px; }
+.ush.pick { background: #FBF6E4; box-shadow: -6px 0 0 #FBF6E4, 6px 0 0 #FBF6E4; }
